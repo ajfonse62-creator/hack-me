@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Breach // Access Granted</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #050505;
+            color: #00ff41;
+            font-family: 'Courier New', Courier, monospace;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            opacity: 0.25;
+        }
+        .terminal {
+            position: relative;
+            z-index: 2;
+            background: rgba(10, 15, 10, 0.9);
+            border: 2px solid #00ff41;
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.3);
+            padding: 35px;
+            max-width: 750px;
+            width: 90%;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .header {
+            border-bottom: 1px solid #00ff41;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            opacity: 0.8;
+        }
+        .slide {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .slide.active {
+            display: block;
+        }
+        .message {
+            font-size: 28px;
+            line-height: 1.5;
+            font-weight: bold;
+            text-shadow: 0 0 8px rgba(0, 255, 65, 0.7);
+            margin: 25px 0;
+        }
+        .paint-img {
+            max-width: 100%;
+            max-height: 380px;
+            border: 2px solid #00ff41;
+            border-radius: 4px;
+            margin: 15px auto;
+            display: block;
+            background: #111;
+        }
+        .prompt {
+            margin-top: 25px;
+            font-size: 16px;
+            color: #00ff41;
+            background: rgba(0, 255, 65, 0.1);
+            border: 1px dashed #00ff41;
+            padding: 10px 20px;
+            display: inline-block;
+            cursor: pointer;
+            animation: pulse 1.2s infinite;
+        }
+        .prompt:hover {
+            background: #00ff41;
+            color: #050505;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @media (max-width: 600px) {
+            .message { font-size: 20px; }
+            .terminal { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix"></canvas>
+
+    <div class="terminal">
+        <div class="header">
+            <span>ROOT@GITHUB-PAGES:~#</span>
+            <span id="page-indicator">ЭКРАН 1 / 3</span>
+        </div>
+
+        <!-- ЭКРАН 1 -->
+        <div class="slide active" id="slide-1">
+            <div class="message">Съешь какашку</div>
+            <div class="prompt" onclick="nextSlide()">[ Нажми ENTER чтобы продолжить ]</div>
+        </div>
+
+        <!-- ЭКРАН 2 (Единственная картинка из Paint) -->
+        <div class="slide" id="slide-2">
+            <!-- Сохрани рисунок из Paint как 1.png в ту же папку на GitHub -->
+            <img src="1.png" alt="Картинка из Paint" class="paint-img">
+            <div class="prompt" onclick="nextSlide()">[ Нажми ENTER дальше ]</div>
+        </div>
+
+        <!-- ЭКРАН 3 (Только текст) -->
+        <div class="slide" id="slide-3">
+            <div class="message">Ну и что ты мне сделаешь лох</div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 3;
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                document.getElementById(`slide-${currentSlide}`).classList.remove('active');
+                currentSlide++;
+                document.getElementById(`slide-${currentSlide}`).classList.add('active');
+                document.getElementById('page-indicator').innerText = `ЭКРАН ${currentSlide} / ${totalSlides}`;
+            }
+        }
+
+        // Переключение по клавише Enter
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                nextSlide();
+            }
+        });
+
+        // Фон в стиле Матрицы
+        const canvas = document.getElementById("matrix");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const letters = "01010101ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%^&*";
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(5, 5, 5, 0.08)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#00ff41";
+            ctx.font = fontSize + "px monospace";
+
+            for (let i = 0; i < drops.length; i++) {
+                const char = letters.charAt(Math.floor(Math.random() * letters.length));
+                ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 40);
+
+        window.addEventListener("resize", () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
